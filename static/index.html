@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HITS DISC Unified College Timetable Suite (v5)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9; --card: #ffffff; --ink: #0f172a; --muted: #475569;
+      --primary: #1d4ed8; --danger: #dc2626; --success: #15803d; --accent: #6d28d9;
+    }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, Segoe UI, sans-serif; margin: 0; background: var(--bg); color: var(--ink); }
+    header { background: #0f172a; color: #fff; padding: 14px 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    header h1 { margin: 0; font-size: 18px; }
+    header p { margin: 2px 0 0; font-size: 12px; color: #94a3b8; }
+    .container { max-width: 1460px; margin: 18px auto; padding: 0 18px; }
+    button { padding: 8px 14px; border: none; border-radius: 6px; font-weight: 600; font-size: 12.5px; cursor: pointer; background: var(--primary); color: #fff; }
+    button:hover { opacity: 0.92; }
+    button.secondary { background: #334155; }
+    button.danger { background: var(--danger); }
+    button.success { background: var(--success); }
+    button.accent { background: var(--accent); }
+    button.outline { background: #fff; color: #1e293b; border: 1px solid #cbd5e1; }
+    .card { background: var(--card); border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px 16px; margin-bottom: 16px; }
+    .upload-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+    .tabs { display: flex; gap: 6px; border-bottom: 2px solid #cbd5e1; margin-bottom: 16px; flex-wrap: wrap; }
+    .tab { padding: 9px 15px; cursor: pointer; font-weight: 700; font-size: 13px; border-radius: 6px 6px 0 0; color: var(--muted); }
+    .tab.active { background: var(--primary); color: #fff; }
+    .tab-delete { margin-left: 8px; padding: 1px 5px; background: transparent; color: inherit; font-size: 16px; }
+    .template-controls { display: flex; gap: 8px; margin: 0 0 10px; }
+
+    .tt-sheet { background: #fff; border: 2px solid #0f172a; border-radius: 4px; padding: 16px; margin-bottom: 26px; font-family: "Times New Roman", Times, serif; }
+    .tt-banner { text-align: center; margin-bottom: 8px; }
+    .tt-banner h2 { margin: 0; font-size: 18px; letter-spacing: 0.3px; }
+    .tt-banner h3 { margin: 2px 0; font-size: 15px; }
+    .tt-banner h4 { margin: 2px 0; font-size: 14px; }
+    table.hits { border-collapse: collapse; width: 100%; font-size: 13px; margin-bottom: 12px; }
+    table.hits th, table.hits td { border: 1px solid #1e293b; padding: 6px 5px; text-align: center; vertical-align: middle; }
+    table.hits .hdr-blue { background: #DEEAF6; font-weight: 700; }
+    table.hits .day-col { background: #ECECEC; font-weight: 700; width: 64px; }
+    table.hits .green-bar { background: #00FF00; font-weight: 700; font-size: 14px; }
+    table.hits .brk-col { background: #F2F2F2; font-weight: 700; width: 38px; writing-mode: vertical-rl; text-orientation: upright; letter-spacing: 2px; }
+    .slot-cell { cursor: pointer; min-width: 105px; height: 52px; font-weight: 700; transition: outline 0.08s ease; }
+    .slot-cell:hover { outline: 3px solid #1d4ed8; }
+    .slot-sub { display: block; font-size: 10.5px; font-weight: 400; font-family: system-ui, sans-serif; opacity: 0.9; }
+    .sig-row { display: flex; justify-content: space-between; margin-top: 18px; font-size: 12px; text-align: center; gap: 10px; flex-wrap: wrap; }
+    .sig-row .role { font-weight: 700; }
+    .sig-row .person { margin-top: 18px; }
+
+    .badge { display: inline-block; font-family: system-ui, sans-serif; font-size: 10.5px; padding: 2px 7px; border-radius: 99px; font-weight: 700; }
+    .badge.ok { background: #dcfce7; color: #166534; }
+    .badge.err { background: #fee2e2; color: #991b1b; }
+    .status-banner { padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; font-size: 13px; display: none; }
+    .status-banner.ok { display: block; background: #dcfce7; color: #14532d; border: 1px solid #86efac; }
+    .status-banner.err { display: block; background: #fee2e2; color: #7f1d1d; border: 1px solid #fca5a5; }
+
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 999; align-items: center; justify-content: center; }
+    .modal-backdrop.show { display: flex; }
+    .modal { background: #fff; border-radius: 10px; max-width: 540px; width: 94%; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); border-top: 6px solid var(--primary); }
+    .modal.clash { border-top-color: var(--danger); }
+    .modal h3 { margin: 0 0 8px; }
+    .modal.clash h3 { color: var(--danger); }
+    .clash-grid { display: grid; grid-template-columns: 165px 1fr; gap: 6px 10px; background: #fef2f2; border: 1px solid #fecaca; border-radius: 6px; padding: 12px; font-size: 13px; margin: 12px 0; }
+    .clash-grid .k { font-weight: 700; color: #7f1d1d; }
+    .edit-row { margin-bottom: 10px; }
+    .edit-row label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: #334155; }
+    select, input { width: 100%; padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; background: #fff; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>HITS DISC Unified College Timetable Suite (v5)</h1>
+      <p>Global SEM 4 + SEM 6 Solver &bull; Exact Excel Colors, Fonts, Merged Labs &amp; Formulas &bull; Live DISC IND TT &amp; Clash Detection</p>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button onclick="generateTimetable()">Auto-Generate Full College TT</button>
+      <button class="secondary" onclick="resetDefault()">Start New Blank Timetable</button>
+      <button class="outline" onclick="saveDraft()">Save Draft</button>
+      <button class="secondary" onclick="loadDraft()">Load Saved Draft</button>
+      <button class="success" onclick="window.location='/api/export/exact-excel'">Export Exact Styled Excel (.xlsx)</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="statusBanner" class="status-banner"></div>
+
+    <div class="card">
+      <div class="upload-bar">
+        <b>Upload an Excel Sheet</b>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <input type="file" id="wbInput" accept=".xlsx" style="width:auto;" />
+          <button class="accent" onclick="uploadWorkbook()">Upload</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('sem4', this)">SEM 4 Master TT</div>
+      <div class="tab" onclick="switchTab('sem6', this)">SEM 6 Master TT</div>
+      <div class="tab" onclick="switchTab('labtt', this)">Lab TT (9 Shared Labs)</div>
+      <div class="tab" onclick="switchTab('indtt', this)">DISC IND TT (13 Faculty)</div>
+      <div class="tab" onclick="switchTab('workload', this)">Workload &amp; Cap Audit</div>
+      <div class="tab" onclick="switchTab('courses', this)">Course Management</div>
+      <div class="tab" onclick="switchTab('faculty', this)">Faculty Management</div>
+      <div class="tab" onclick="switchTab('import', this)">Import Review</div>
+      <button id="addTimetableTabBtn" class="outline" onclick="createTimetableTab()">+ New Timetable Tab</button>
+    </div>
+
+    <div id="tab-sem4" class="tab-content"></div>
+    <div id="tab-sem6" class="tab-content" style="display:none;"></div>
+    <div id="tab-labtt" class="tab-content" style="display:none;"></div>
+    <div id="tab-indtt" class="tab-content" style="display:none;"></div>
+    <div id="tab-workload" class="tab-content" style="display:none;"></div>
+    <div id="tab-courses" class="tab-content" style="display:none;">
+      <div class="card"><h3>Course Catalogue</h3>
+        <input id="courseSearch" placeholder="Search course code or name" oninput="loadCourses()" />
+        <table class="hits" id="courseTable"></table>
+        <h4>Add Course</h4>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">
+          <input id="newCourseCode" placeholder="Course code" />
+          <input id="newCourseName" placeholder="Course name" />
+          <input id="newCourseDept" placeholder="Department" value="DISC" />
+          <select id="newCourseCategory"><option>CORE</option><option>LAB</option><option>ELECTIVE</option><option>COMMON</option><option>INSTITUTIONAL</option></select>
+          <input id="newCourseL" type="number" min="0" value="0" /><input id="newCourseT" type="number" min="0" value="0" />
+          <input id="newCourseP" type="number" min="0" value="0" /><input id="newCourseC" type="number" min="0" value="0" />
+          <input id="newCourseTch" type="number" min="1" value="1" />
+          <button onclick="createCourse()">Add Permanently</button>
+        </div>
+      </div>
+    </div>
+    <div id="tab-faculty" class="tab-content" style="display:none;">
+      <div class="card"><h3>Complete Faculty Directory</h3>
+        <input id="facultySearch" placeholder="Search name or employee code" oninput="loadFaculty()" />
+        <table class="hits" id="facultyTable"></table>
+        <h4>Add Faculty</h4>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">
+          <input id="newFacultyId" placeholder="Employee code (optional)" />
+          <input id="newFacultyName" placeholder="Full faculty name" />
+          <input id="newFacultyDept" placeholder="Department" />
+          <input id="newFacultyDesignation" placeholder="Designation" />
+          <button onclick="createFaculty()">Add Faculty</button>
+        </div>
+      </div>
+    </div>
+    <div id="tab-import" class="tab-content" style="display:none;">
+      <div class="card"><h3>Workbook Import Review</h3>
+        <p>Select a workbook to preview. Import is applied only after the normal Upload Workbook action.</p>
+        <input type="file" id="previewInput" accept=".xlsx" />
+        <button onclick="previewWorkbook()">Preview Import</button>
+        <div id="importPreview"></div>
+        <div id="facultyReview"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="editModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 id="editModalTitle">Edit Timetable Slot</h3>
+      <p id="editModalSub" style="margin:0 0 12px; font-size:13px; color:#475569;"></p>
+
+      <div class="edit-row">
+        <label>Action Mode</label>
+        <select id="editAction" onchange="toggleEditMode()">
+          <option value="ASSIGN">Assign / Replace Course or Institutional Hour</option>
+          <option value="SWAP">Swap With Another Period in This Section</option>
+          <option value="CLEAR">Clear / Free This Period</option>
+        </select>
+      </div>
+
+      <div id="assignFields">
+        <div class="edit-row">
+          <label>Course / Activity</label>
+          <select id="editSubject" onchange="syncEditFacultyAndRoom()"></select>
+        </div>
+        <div class="edit-row">
+          <label>Faculty (Checked Across SEM 4 + SEM 6)</label>
+          <select id="editFaculty"></select>
+        </div>
+        <div class="edit-row">
+          <label>Classroom / Lab</label>
+          <select id="editRoom"></select>
+        </div>
+      </div>
+
+      <div id="swapFields" style="display:none;">
+        <div class="edit-row">
+          <label>Swap With Day</label>
+          <select id="swapDay"></select>
+        </div>
+        <div class="edit-row">
+          <label>Swap With Period</label>
+          <select id="swapPeriod"></select>
+        </div>
+      </div>
+
+      <div class="edit-row">
+        <label style="display:inline-flex; align-items:center; gap:6px; font-weight:500;">
+          <input type="checkbox" id="forceUnlock" style="width:auto;" /> Unlock Lab Slot (allow modifying locked Priority-1 lab periods)
+        </label>
+      </div>
+
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px;">
+        <button class="outline" onclick="closeEditModal()">Cancel</button>
+        <button onclick="applySlotEdit()">Save Change (Check College-Wide Clashes)</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="clashModal" class="modal-backdrop">
+    <div class="modal clash">
+      <h3 id="clashTitle">CLASH DETECTED</h3>
+      <p id="clashMessage" style="margin:6px 0; font-size:14px;"></p>
+      <div class="clash-grid" id="clashDetails"></div>
+      <div style="text-align:right;">
+        <button class="secondary" onclick="closeClashModal()">Close (Allocation Blocked)</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let configData = null;
+    let stateData = null;
+    let editingCtx = null;
+    let dynamicTabs = [];
+    let draftSessionId = null;
+    let spreadsheetEditsKey = 'hitsSpreadsheetEdits';
+    let spreadsheetShapesKey = 'hitsSpreadsheetShapes';
+    let dynamicTabsKey = 'hitsDynamicTabs';
+
+    function draftRequestHeaders() {
+      return draftSessionId ? {'X-Draft-Id': draftSessionId} : {};
+    }
+
+    function showBanner(msg, ok = true) {
+      const b = document.getElementById('statusBanner');
+      b.className = 'status-banner ' + (ok ? 'ok' : 'err');
+      b.innerHTML = msg;
+    }
+
+    function switchTab(name, el) {
+      document.querySelectorAll('.tab-content').forEach(x => x.style.display = 'none');
+      const selected = document.getElementById('tab-' + name);
+      if (selected) selected.style.display = 'block';
+      document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+      if (el) el.classList.add('active');
+      if (name === 'courses') loadCourses();
+      if (name === 'faculty') loadFaculty();
+      if (name === 'import') loadFacultyReview();
+    }
+
+    function createTimetableTab(title, source) {
+      title = title || prompt('Name this timetable tab', 'New Timetable');
+      if (!title) return;
+      source = source || (document.getElementById('tab-sem6').style.display === 'block' ? 'SEM 6' : 'SEM 4');
+      const id = 'custom-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+      const tab = document.createElement('div');
+      tab.className = 'tab custom-timetable-tab';
+      tab.textContent = title;
+      tab.onclick = () => switchTab(id, tab);
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'tab-delete';
+      remove.title = 'Delete timetable tab';
+      remove.setAttribute('aria-label', 'Delete ' + title);
+      remove.textContent = '×';
+      remove.onclick = event => {
+        event.stopPropagation();
+        if (!confirm(`Delete "${title}"?`)) return;
+        dynamicTabs = dynamicTabs.filter(item => item.id !== id);
+        document.getElementById('tab-' + id)?.remove();
+        tab.remove();
+        persistDynamicTabs();
+        switchTab('sem4', document.querySelector('.tabs .tab'));
+      };
+      tab.appendChild(remove);
+      const addButton = document.getElementById('addTimetableTabBtn');
+      document.querySelector('.tabs').insertBefore(tab, addButton);
+      const content = document.createElement('div');
+      content.id = 'tab-' + id;
+      content.className = 'tab-content custom-timetable-content';
+      content.style.display = 'none';
+      content.innerHTML = renderSemesterHtml(source);
+      document.querySelector('.container').appendChild(content);
+      dynamicTabs.push({id, title, source});
+      persistDynamicTabs();
+      attachSpreadsheetEditing(content);
+      installTemplateControls(content);
+      switchTab(id, tab);
+    }
+
+    function persistDynamicTabs() {
+      localStorage.setItem(dynamicTabsKey, JSON.stringify(dynamicTabs));
+    }
+
+    function restoreDynamicTabs() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(dynamicTabsKey) || '[]');
+        if (Array.isArray(saved)) saved.forEach(tab => {
+          if (tab && typeof tab.title === 'string' && ['SEM 4', 'SEM 6'].includes(tab.source)) {
+            createTimetableTab(tab.title, tab.source);
+          }
+        });
+      } catch (error) {
+        showBanner('Saved custom timetable tabs could not be restored.', false);
+      }
+    }
+
+    function loadSpreadsheetEdits() {
+      try {
+        const edits = JSON.parse(localStorage.getItem(spreadsheetEditsKey) || '{}');
+        return edits && typeof edits === 'object' ? edits : {};
+      } catch (error) {
+        showBanner('Saved spreadsheet edits could not be read.', false);
+        return {};
+      }
+    }
+
+    function loadSpreadsheetShapes() {
+      try {
+        const shapes = JSON.parse(localStorage.getItem(spreadsheetShapesKey) || '{}');
+        return shapes && typeof shapes === 'object' ? shapes : {};
+      } catch (error) {
+        showBanner('Saved spreadsheet dimensions could not be read.', false);
+        return {};
+      }
+    }
+
+    function attachSpreadsheetEditing(root) {
+      if (!root) return;
+      const edits = loadSpreadsheetEdits();
+      const shapes = loadSpreadsheetShapes();
+      root.querySelectorAll('table.hits').forEach((table, tableIndex) => {
+        const shape = shapes[`${root.id}:${tableIndex}`];
+        if (shape && Number.isInteger(shape.rows) && Number.isInteger(shape.columns)) {
+          while (table.rows.length < shape.rows) table.insertRow(-1);
+          Array.from(table.rows).forEach(row => {
+            while (row.cells.length < shape.columns) row.insertCell(-1);
+          });
+        }
+        table.querySelectorAll('td').forEach((cell, cellIndex) => {
+          if (cell.classList.contains('slot-cell') || cell.classList.contains('lab-allocated-cell') || cell.querySelector('button,input,select,textarea')) return;
+          const row = cell.parentElement.rowIndex;
+          const key = `${root.id}:${tableIndex}:${row}:${cellIndex}`;
+          cell.contentEditable = 'true';
+          cell.dataset.spreadsheetKey = key;
+          if (Object.prototype.hasOwnProperty.call(edits, key)) cell.textContent = edits[key];
+          cell.oninput = () => {
+            const current = loadSpreadsheetEdits();
+            current[key] = cell.textContent;
+            localStorage.setItem(spreadsheetEditsKey, JSON.stringify(current));
+          };
+        });
+      });
+    }
+
+    function installTemplateControls(root) {
+      if (!root) return;
+      root.querySelectorAll('.master-template-add').forEach(button => {
+        button.onclick = () => {
+          const sheet = root.querySelector('.master-template-sheet');
+          if (!sheet) return;
+          const clone = sheet.cloneNode(true);
+          sheet.parentNode.appendChild(clone);
+          attachSpreadsheetEditing(root);
+          installTemplateControls(root);
+        };
+      });
+      root.querySelectorAll('.template-remove').forEach(button => {
+        button.onclick = () => {
+          const sheets = root.querySelectorAll('.master-template-sheet');
+          if (sheets.length > 1) button.closest('.tt-sheet').remove();
+          else showBanner('At least one timetable template must remain in this tab.', false);
+        };
+      });
+      root.querySelectorAll('.lab-template-add').forEach(button => {
+        button.onclick = () => {
+          const sheet = button.closest('.tt-sheet');
+          const clone = sheet.cloneNode(true);
+          clone.querySelectorAll('.lab-template-add').forEach(control => control.remove());
+          sheet.parentNode.insertBefore(clone, sheet.nextSibling);
+          attachSpreadsheetEditing(root);
+          installTemplateControls(root);
+        };
+      });
+      root.querySelectorAll('.lab-template-delete').forEach(button => {
+        button.onclick = () => {
+          const blocks = root.querySelectorAll('.lab-template-block');
+          if (blocks.length > 1) button.closest('.tt-sheet').remove();
+          else showBanner('At least one lab template must remain.', false);
+        };
+      });
+      root.querySelectorAll('.audit-add-row').forEach(button => {
+        button.onclick = () => {
+          const table = button.parentElement.previousElementSibling;
+          const row = table.insertRow(-1);
+          for (let i = 0; i < table.rows[0].cells.length; i++) row.insertCell().textContent = '';
+          persistTableShape(root, table);
+          attachSpreadsheetEditing(root);
+        };
+      });
+      root.querySelectorAll('.audit-add-column').forEach(button => {
+        button.onclick = () => {
+          const table = button.parentElement.previousElementSibling;
+          const heading = prompt('New column name', 'New column');
+          if (heading === null) return;
+          Array.from(table.rows).forEach((row, i) => row.insertCell().textContent = i === 0 ? heading : '');
+          persistTableShape(root, table);
+          attachSpreadsheetEditing(root);
+        };
+      });
+    }
+
+    function persistTableShape(root, table) {
+      const tableIndex = Array.from(root.querySelectorAll('table.hits')).indexOf(table);
+      const shapes = loadSpreadsheetShapes();
+      shapes[`${root.id}:${tableIndex}`] = {
+        rows: table.rows.length,
+        columns: Math.max(...Array.from(table.rows).map(row => row.cells.length)),
+      };
+      localStorage.setItem(spreadsheetShapesKey, JSON.stringify(shapes));
+    }
+
+    function textColorForHex(hex) {
+      if (!hex) return '#0f172a';
+      const h = hex.replace('#', '');
+      const r = parseInt(h.substr(0, 2), 16);
+      const g = parseInt(h.substr(2, 2), 16);
+      const b = parseInt(h.substr(4, 2), 16);
+      const lum = (0.299 * r + 0.587 * g + 0.114 * b);
+      return lum < 120 ? '#ffffff' : '#0f172a';
+    }
+
+    function showClashModal(clash) {
+      document.getElementById('clashTitle').textContent = 'CLASH DETECTED: ' + (clash.clash_type || 'CONFLICT');
+      document.getElementById('clashMessage').textContent = clash.message || '';
+      const rows = [
+        ['Faculty Member', clash.faculty_name || 'N/A'],
+        ['Existing Semester / Dept', clash.existing_semester || clash.existing_department || 'N/A'],
+        ['Existing Section', clash.existing_section || 'N/A'],
+        ['Existing Subject', clash.existing_subject || 'N/A'],
+        ['Existing Day & Period', clash.existing_day ? `${clash.existing_day}, Period ${clash.existing_period || '-'}` : 'N/A'],
+        ['Existing Room / Lab', clash.existing_room || 'N/A'],
+      ];
+      document.getElementById('clashDetails').innerHTML = rows
+        .map(([k, v]) => `<div class="k">${k}</div><div>${v}</div>`).join('');
+      document.getElementById('clashModal').classList.add('show');
+    }
+
+    function closeClashModal() { document.getElementById('clashModal').classList.remove('show'); }
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+    }
+
+    async function loadCourses() {
+      const search = document.getElementById('courseSearch')?.value || '';
+      const res = await fetch('/api/courses?search=' + encodeURIComponent(search));
+      const data = await res.json();
+      document.getElementById('courseTable').innerHTML =
+        '<tr class="hdr-blue"><td>Code</td><td>Name</td><td>Dept</td><td>Category</td><td>L</td><td>T</td><td>P</td><td>C</td><td>TCH</td><td>Action</td></tr>' +
+        data.courses.map(c => `<tr data-course-id="${c.id}">
+          <td><input class="course-code" value="${escapeHtml(c.course_code)}"></td>
+          <td><input class="course-name" value="${escapeHtml(c.name)}"></td>
+          <td><input class="course-department" value="${escapeHtml(c.department)}"></td>
+          <td><select class="course-category">${['CORE','LAB','ELECTIVE','COMMON','INSTITUTIONAL'].map(category => `<option ${category === c.category ? 'selected' : ''}>${category}</option>`).join('')}</select></td>
+          <td><input class="course-l" type="number" min="0" value="${c.l}"></td><td><input class="course-t" type="number" min="0" value="${c.t}"></td>
+          <td><input class="course-p" type="number" min="0" value="${c.p}"></td><td><input class="course-c" type="number" min="0" value="${c.c}"></td>
+          <td><input class="course-tch" type="number" min="1" value="${c.required_tch}"></td>
+          <td><button class="secondary" onclick="saveCourseChanges(${c.id},this)">Save</button> <button class="danger" onclick="archiveCourse(${c.id})">Delete</button></td></tr>`).join('');
+      attachSpreadsheetEditing(document.getElementById('tab-courses'));
+    }
+
+    async function saveCourseChanges(id, button) {
+      const row = button.closest('tr');
+      const value = selector => row.querySelector(selector).value;
+      const body = {
+        course_code: value('.course-code'), name: value('.course-name'),
+        department: value('.course-department'), category: value('.course-category'),
+        L: Number(value('.course-l')), T: Number(value('.course-t')),
+        P: Number(value('.course-p')), C: Number(value('.course-c')),
+        required_tch: Number(value('.course-tch')),
+      };
+      const res = await fetch('/api/courses/' + id, {method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      const data = await res.json();
+      if (!res.ok) { showBanner(data.detail || 'Could not update course.', false); return; }
+      showBanner('Course details updated.', true);
+      await loadCourses();
+      await loadConfig();
+    }
+
+    async function createCourse() {
+      const body = {
+        course_code: document.getElementById('newCourseCode').value,
+        name: document.getElementById('newCourseName').value,
+        department: document.getElementById('newCourseDept').value || 'DISC',
+        category: document.getElementById('newCourseCategory').value,
+        L: parseInt(document.getElementById('newCourseL').value || 0),
+        T: parseInt(document.getElementById('newCourseT').value || 0),
+        P: parseInt(document.getElementById('newCourseP').value || 0),
+        C: parseInt(document.getElementById('newCourseC').value || 0),
+        required_tch: parseInt(document.getElementById('newCourseTch').value || 1)
+      };
+      const res = await fetch('/api/courses', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      const data = await res.json();
+      if (!res.ok) { showBanner(data.detail || 'Could not add course.', false); return; }
+      document.getElementById('newCourseCode').value = '';
+      document.getElementById('newCourseName').value = '';
+      showBanner('Course saved permanently.', true); await loadCourses();
+    }
+
+    async function archiveCourse(id) {
+      if (!confirm('Archive this course?')) return;
+      const res = await fetch('/api/courses/' + id, {method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({active:false})});
+      if (!res.ok) { showBanner('Could not archive course.', false); return; }
+      showBanner('Course archived.', true);
+      await loadCourses();
+    }
+
+    async function editCourse(id) {
+      const res = await fetch('/api/courses');
+      const data = await res.json();
+      const course = data.courses.find(c => c.id === id);
+      if (!course) return;
+      const code = prompt('Course code', course.course_code);
+      if (code === null) return;
+      const name = prompt('Course name', course.name);
+      if (name === null) return;
+      const tch = parseInt(prompt('Required TCH', course.required_tch) || course.required_tch);
+      const update = await fetch('/api/courses/' + id, {
+        method:'PUT',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({course_code:code,name:name,required_tch:tch})
+      });
+      if (!update.ok) { showBanner('Could not update course.', false); return; }
+      showBanner('Course updated permanently.', true);
+      loadCourses();
+    }
+
+    async function loadFaculty() {
+      const search = document.getElementById('facultySearch')?.value || '';
+      const res = await fetch('/api/faculty?search=' + encodeURIComponent(search));
+      const data = await res.json();
+      document.getElementById('facultyTable').innerHTML =
+        '<tr class="hdr-blue"><td>Code</td><td>Name</td><td>Department</td><td>Designation</td><td>Assigned Courses</td><td>Action</td></tr>' +
+        data.faculty.map(f => `<tr>
+          <td><b>${escapeHtml(f.id)}</b></td>
+          <td><input class="faculty-name" value="${escapeHtml(f.name)}"></td>
+          <td><input class="faculty-department" value="${escapeHtml(f.department)}"></td>
+          <td><input class="faculty-designation" value="${escapeHtml(f.designation)}"></td>
+          <td><select class="faculty-subjects" multiple size="3">${(configData?.subjects || []).map(subject =>
+            `<option value="${escapeHtml(subject.id)}" ${subject.faculty_id === f.id ? 'selected' : ''}>${escapeHtml(subject.course_code)} — ${escapeHtml(subject.section_label)}</option>`
+          ).join('')}</select></td>
+          <td><button class="secondary" onclick="saveFacultyChanges('${escapeHtml(f.id)}',this)">Save</button> <button class="danger" onclick="deactivateFaculty('${escapeHtml(f.id)}')">Delete</button></td></tr>`).join('');
+      attachSpreadsheetEditing(document.getElementById('tab-faculty'));
+    }
+
+    async function saveFacultyChanges(id, button) {
+      const row = button.closest('tr');
+      const body = {
+        name: row.querySelector('.faculty-name').value,
+        department: row.querySelector('.faculty-department').value,
+        designation: row.querySelector('.faculty-designation').value,
+        assigned_subject_ids: Array.from(row.querySelector('.faculty-subjects').selectedOptions).map(option => option.value),
+      };
+      const res = await fetch('/api/faculty/' + encodeURIComponent(id), {method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      const data = await res.json();
+      if (!res.ok) { showBanner(data.detail || 'Could not update faculty.', false); return; }
+      showBanner('Faculty details updated.', true);
+      await loadConfig();
+      await loadFaculty();
+    }
+
+    async function createFaculty() {
+      const body = {id:document.getElementById('newFacultyId').value,name:document.getElementById('newFacultyName').value,department:document.getElementById('newFacultyDept').value,designation:document.getElementById('newFacultyDesignation').value};
+      const res = await fetch('/api/faculty', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      const data = await res.json();
+      if (!res.ok) { showBanner(data.detail || 'Could not add faculty.', false); return; }
+      document.getElementById('newFacultyId').value = '';
+      document.getElementById('newFacultyName').value = '';
+      showBanner('Faculty saved permanently and added to all selectors.', true); await loadConfig(); await loadFaculty();
+    }
+
+    async function deactivateFaculty(id) {
+      if (!confirm('Deactivate this faculty record?')) return;
+      const res = await fetch('/api/faculty/' + encodeURIComponent(id), {method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({active:false})});
+      if (!res.ok) { showBanner('Could not deactivate faculty.', false); return; }
+      showBanner('Faculty deactivated.', true);
+      await loadConfig(); await loadFaculty();
+    }
+
+    async function editFaculty(id) {
+      const res = await fetch('/api/faculty');
+      const data = await res.json();
+      const faculty = data.faculty.find(f => f.id === id);
+      if (!faculty) return;
+      const name = prompt('Full faculty name', faculty.name);
+      if (name === null) return;
+      const department = prompt('Department', faculty.department);
+      if (department === null) return;
+      const designation = prompt('Designation', faculty.designation);
+      if (designation === null) return;
+      const update = await fetch('/api/faculty/' + encodeURIComponent(id), {
+        method:'PUT',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({name,department,designation})
+      });
+      if (!update.ok) { showBanner('Could not update faculty.', false); return; }
+      showBanner('Faculty updated in every selector.', true);
+      loadFaculty(); loadConfig();
+    }
+
+    async function loadFacultyReview() {
+      const res = await fetch('/api/faculty/review');
+      const data = await res.json();
+      document.getElementById('facultyReview').innerHTML =
+        '<div class="card"><h3>Faculty Candidate Review</h3>' +
+        '<table class="hits"><tr class="hdr-blue"><td>ID</td><td>Candidate Name</td><td>Department</td><td>Status</td><td>Action</td></tr>' +
+        data.candidates.map(c =>
+          `<tr><td>${escapeHtml(c.candidate_id)}</td><td>${escapeHtml(c.candidate_name)}</td><td>${escapeHtml(c.department)}</td><td>${escapeHtml(c.status)}</td>` +
+          `<td><button class="success" onclick="resolveFacultyReview('${escapeHtml(c.candidate_id)}','APPROVED')">Approve</button> ` +
+          `<button class="danger" onclick="resolveFacultyReview('${escapeHtml(c.candidate_id)}','REJECTED')">Reject</button></td></tr>`
+        ).join('') +
+        '</table></div>';
+    }
+
+    async function resolveFacultyReview(candidateId, status) {
+      const candidateRes = await fetch('/api/faculty/review');
+      const candidate = (await candidateRes.json()).candidates.find(c => c.candidate_id === candidateId);
+      let code = candidate?.candidate_id || '';
+      let name = candidate?.candidate_name || '';
+      if (status === 'APPROVED') {
+        code = prompt('Employee code (leave blank if unknown)', code) || '';
+        name = prompt('Resolved faculty name', name) || name;
+      }
+      const res = await fetch('/api/faculty/review/' + encodeURIComponent(candidateId), {
+        method:'PUT',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({status,employee_code:code,resolved_name:name})
+      });
+      if (!res.ok) { showBanner('Could not resolve faculty candidate.', false); return; }
+      showBanner(`Faculty candidate ${status.toLowerCase()}.`, true);
+      loadFacultyReview();
+      loadConfig();
+    }
+
+    async function previewSelectedWorkbook() {
+      const input = document.getElementById('wbInput');
+      if (!input.files.length) { showBanner('Select a .xlsx workbook first.', false); return; }
+      try {
+        const dt = new DataTransfer();
+        dt.items.add(input.files[0]);
+        document.getElementById('previewInput').files = dt.files;
+      } catch (_) {}
+      await previewWorkbook();
+      switchTab('import', document.querySelector('.tabs .tab:last-child'));
+    }
+
+    async function previewWorkbook() {
+      const input = document.getElementById('previewInput');
+      if (!input.files.length) { showBanner('Select a workbook to preview.', false); return; }
+      const fd = new FormData(); fd.append('file',input.files[0]);
+      const res = await fetch('/api/import/preview',{method:'POST',body:fd});
+      const data = await res.json();
+      if (!res.ok) { showBanner(data.detail || 'Preview failed.', false); return; }
+      document.getElementById('importPreview').innerHTML =
+        `<div class="card"><b>${escapeHtml(data.filename)}</b><p>${escapeHtml(JSON.stringify(data.stats))}</p>` +
+        `<p><b>Faculty candidates:</b> ${data.faculty_candidates.map(f => escapeHtml(`${f.id} - ${f.name}`)).join(', ')}</p>` +
+        `<p><b>Duplicate name matches:</b> ${escapeHtml(JSON.stringify(data.duplicates))}</p>` +
+        `<p><b>Import warnings:</b></p><ul>${(data.warnings || []).map(w => `<li>${escapeHtml(w)}</li>`).join('') || '<li>No warnings</li>'}</ul>` +
+        `<p><b>Practical/lab review:</b></p>` +
+        `<div style="max-height:280px;overflow:auto"><table class="hits"><tr class="hdr-blue"><td>Course</td><td>Section</td><td>P</td><td>Lab required?</td><td>Suggested lab</td><td>Status</td><td>L+T+P=TT</td></tr>` +
+        (data.lab_review || []).map(r => `<tr><td>${escapeHtml(r.course_code)}</td><td>${escapeHtml(r.section_key)}</td><td>${r.practical_tch}</td><td>${r.suggested_requires_lab?'Yes':'Review/No'}</td><td>${escapeHtml(r.suggested_lab_id||'-')}</td><td>${escapeHtml(r.lab_review_status)}</td><td>${r.ltpc_matches_as_per_tt?'Yes':'No'}</td></tr>`).join('') +
+        `</table></div>` +
+        `<p><b>Fixed lab sessions (approve only required internal sessions):</b></p>` +
+        data.fixed_labs.map((lab,i) => `<label style="display:block"><input type="checkbox" class="approved-fixed-lab" value="${escapeHtml(`${lab.subject_id}:${lab.day}:${lab.periods.join(',')}`)}"> ${escapeHtml(`${lab.course_code} ${lab.section_key} ${lab.lab_name} Day ${lab.day+1}`)}</label>`).join('') +
+        `<p><b>External reservations:</b> ${data.external_reservations.length}</p>` +
+        `<button class="accent" onclick="confirmAndUploadWorkbook()">Confirm / Import Workbook</button></div>`;
+    }
+
+    async function confirmAndUploadWorkbook() {
+      const input = document.getElementById('previewInput');
+      if (!input.files.length) return;
+      const approvedFixedLabs = Array.from(document.querySelectorAll('.approved-fixed-lab:checked')).map(x => x.value);
+      const confirmation = await fetch('/api/import/confirm', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({filename:input.files[0].name,approved_fixed_labs:approvedFixedLabs})
+      });
+      const result = await confirmation.json();
+      if (!confirmation.ok) { showBanner(result.detail || 'Could not confirm workbook review.', false); return; }
+      await uploadWorkbook('previewInput', true);
+    }
+
+    async function loadConfig() {
+      const res = await fetch('/api/config', {headers:draftRequestHeaders()});
+      const data = await res.json();
+      configData = data.config;
+      stateData = data.state;
+      if (stateData) renderAll();
+    }
+
+    async function generateTimetable() {
+      const res = await fetch('/api/generate', { method: 'POST', headers: draftRequestHeaders() });
+      const data = await res.json();
+      if (data.status !== 'SUCCESS') {
+        const reasons = Array.isArray(data.errors) ? data.errors : ['The solver could not place all required sessions.'];
+        showBanner(`Generation needs attention (${escapeHtml(data.stage || 'solver')}). Review faculty and lab assignments. <details><summary>Details</summary><ul>${reasons.map(e => `<li>${escapeHtml(e)}</li>`).join('')}</ul></details>`, false);
+        return;
+      }
+      stateData = data;
+      showBanner('Generated conflict-free college timetable across ALL semesters (SEM 4 + SEM 6), synced all 9 Labs & 13 Individual Faculty timetables.', true);
+      renderAll();
+    }
+
+    function renderSemesterHtml(semName) {
+      const secKeys = (stateData.sections_by_semester && stateData.sections_by_semester[semName]) || [];
+      const days = stateData.days;
+      const t = stateData.period_timings;
+      const sigs = (stateData.signatories_by_semester && stateData.signatories_by_semester[semName]) || [];
+      let html = `<div class="template-controls">
+        <button class="master-template-add">Add Template</button>
+        <button class="secondary" onclick="syncFacultyTimetables()">Sync to DISC IND TT</button>
+      </div>`;
+
+      for (const sk of secKeys) {
+        const meta = stateData.section_meta[sk];
+        const rows = stateData.tch_report.filter(r => r.section_key === sk);
+
+        html += `<div class="tt-sheet master-template-sheet">
+          <div class="template-controls"><button class="danger template-remove">Delete Template</button></div>
+          <div class="tt-banner">
+            <h2>${stateData.institution_name}</h2>
+            <h3>${stateData.department_full_name}</h3>
+            <h4>${stateData.timetable_title} (${semName})</h4>
+          </div>
+          <table class="hits">
+            <tr>
+              <td class="hdr-blue">DEPARTMENT</td><td><b>${meta.department}</b></td>
+              <td class="hdr-blue">CLASS</td><td><b>${meta.class_year}</b></td>
+              <td class="hdr-blue">SECTION</td><td colspan="2"><b>${meta.section_label}</b></td>
+              <td class="hdr-blue">CLASS STRENGTH</td><td colspan="2"><b>${meta.strength || '-'}</b></td>
+            </tr>
+            <tr>
+              <td class="hdr-blue">CLASS TEACHER</td><td colspan="2"><b>${meta.class_teacher || '-'}</b></td>
+              <td class="hdr-blue">W.E.F.</td><td>${meta.with_effect_from || '-'}</td>
+              <td class="hdr-blue">ROOM NO.</td><td colspan="2"><b>${meta.room_name || '-'}</b></td>
+              <td class="hdr-blue">REV NO.</td><td>${meta.revision_no || '0'}</td>
+            </tr>
+            <tr class="hdr-blue">
+              <td>TIME</td><td>${t[0]}</td><td>${t[1]}</td>
+              <td class="brk-col" rowspan="7">BREAK</td>
+              <td>${t[2]}</td><td>${t[3]}</td>
+              <td class="brk-col" rowspan="7">LUNCH</td>
+              <td>${t[4]}</td><td>${t[5]}</td><td>${t[6]}</td>
+            </tr>
+            <tr class="hdr-blue">
+              <td>PERIOD</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td>
+            </tr>`;
+
+        for (let d = 0; d < days.length; d++) {
+          html += `<tr><td class="day-col">${days[d]}</td>`;
+          for (let p = 0; p < 7; p++) {
+            const s = stateData.slots.find(x => x.section_key === sk && x.day === d && x.period === p);
+            const nextS = (p === 0 || p === 2 || p === 4 || p === 5)
+              ? stateData.slots.find(x => x.section_key === sk && x.day === d && x.period === p + 1)
+              : null;
+            const isMergedPair = s && nextS && s.subject_id === nextS.subject_id && (s.allocation_type === 'LAB' || (s.merge_group && s.merge_group === nextS.merge_group));
+
+            if (s) {
+              const bg = s.color_hex || '#ffffff';
+              const fg = textColorForHex(s.color_hex);
+              const lockTag = s.locked ? ' &#128274;' : '';
+              const dispCode = s.allocation_type === 'ELECTIVE' ? 'NE' : s.course_code;
+              const spanAttr = isMergedPair ? ' colspan="2"' : '';
+              const labTag = s.allocation_type === 'LAB' ? ` [${s.room_name}]` : '';
+              html += `<td class="slot-cell"${spanAttr} style="background:${bg}; color:${fg};" onclick="openEditModal('${sk}',${d},${p})" title="Click to manually edit or swap">
+                ${dispCode}${lockTag}
+                <span class="slot-sub">${s.faculty_name || ''}${labTag}</span>
+              </td>`;
+              if (isMergedPair) p++;
+            } else {
+              html += `<td class="slot-cell" style="color:#94a3b8; font-weight:400;" onclick="openEditModal('${sk}',${d},${p})">+ Free</td>`;
+            }
+          }
+          html += `</tr>`;
+        }
+        html += `</table>`;
+
+        html += `<table class="hits">
+          <tr><td colspan="11" class="green-bar">COURSE AND FACULTY DETAILS</td></tr>
+          <tr class="hdr-blue">
+            <td>S. No</td><td>Course Code</td><td>NAME OF THE COURSE</td>
+            <td>FACULTY CODE</td><td>FACULTY NAME</td>
+            <td>L</td><td>T</td><td>P</td><td>C</td><td>TCH</td><td>As Per TT</td>
+          </tr>`;
+
+        let totL = 0, totT = 0, totP = 0, totC = 0, totSyl = 0, totAlloc = 0;
+        rows.forEach((r, idx) => {
+          totL += r.L; totT += r.T; totP += r.P; totC += r.C; totSyl += r.syllabus_tch; totAlloc += r.allocated_tch;
+          const bg = r.color_hex || '#ffffff';
+          const fg = textColorForHex(r.color_hex);
+          html += `<tr>
+            <td>${idx + 1}</td>
+            <td style="background:${bg}; color:${fg}; font-weight:700;">${r.course_code}</td>
+            <td style="text-align:left;">${r.subject_name}</td>
+            <td>${r.faculty_code || '-'}</td>
+            <td style="text-align:left;">${r.faculty_name}</td>
+            <td>${r.L}</td><td>${r.T}</td><td>${r.P}</td><td>${r.C}</td>
+            <td>${r.syllabus_tch}</td>
+            <td><span class="badge ${r.status === 'MATCHED' ? 'ok' : 'err'}">${r.allocated_tch}</span></td>
+          </tr>`;
+        });
+        html += `<tr style="font-weight:700; background:#F2F2F2;">
+            <td colspan="5" style="text-align:right;">TOTAL</td>
+            <td>${totL}</td><td>${totT}</td><td>${totP}</td><td>${totC}</td><td>${totSyl}</td><td>${totAlloc}</td>
+          </tr></table>`;
+
+        if (sigs.length) {
+          html += `<div class="sig-row">` + sigs.map(x => `<div><div class="role">${x.role}</div><div class="person">${x.name}</div></div>`).join('') + `</div>`;
+        }
+        html += `</div>`;
+      }
+      return html;
+    }
+
+    function renderAll() {
+      if (!stateData) return;
+      document.getElementById('tab-sem4').innerHTML = renderSemesterHtml('SEM 4');
+      document.getElementById('tab-sem6').innerHTML = renderSemesterHtml('SEM 6');
+
+      const days = stateData.days;
+      const t = stateData.period_timings;
+
+      let lHtml = '';
+      for (const lv of stateData.lab_tt_view) {
+        lHtml += `<div class="tt-sheet lab-template-block"><h3 style="margin:0 0 8px;">${lv.lab_name}</h3>
+          <table class="hits">
+            <tr class="hdr-blue"><td>TIME</td><td>${t[0]}</td><td>${t[1]}</td><td class="brk-col" rowspan="7">BREAK</td><td>${t[2]}</td><td>${t[3]}</td><td class="brk-col" rowspan="7">LUNCH</td><td>${t[4]}</td><td>${t[5]}</td><td>${t[6]}</td></tr>
+            <tr class="hdr-blue"><td>DAY</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td></tr>`;
+        for (let d = 0; d < days.length; d++) {
+          lHtml += `<tr><td class="day-col">${days[d]}</td>`;
+          for (let p = 0; p < 7; p++) {
+            const cell = lv.grid[`${d}_${p}`];
+            if (cell) {
+              const bg = cell.color_hex || '#E2E8F0';
+              const fg = textColorForHex(bg);
+              const slot = stateData.slots.find(x => x.room_id === lv.lab_id && x.day === d && x.period === p && x.allocation_type === 'LAB');
+              const isExternal = cell.type === 'EXTERNAL';
+              const editAction = slot ? `onclick="openEditModal('${slot.section_key}',${d},${p})" title="Edit this lab session in its Master TT"` : '';
+              lHtml += `<td class="${slot || isExternal ? 'lab-allocated-cell' : ''}" ${editAction} style="background:${bg}; color:${fg}; font-weight:700; cursor:${slot ? 'pointer' : 'default'};">${cell.label}<span class="slot-sub">${cell.faculty || ''}</span></td>`;
+            } else {
+              lHtml += `<td class="lab-allocated-cell" onclick="openLabSlotEditor('${lv.lab_id}',${d},${p})" title="Allocate a lab session">+ Allocate</td>`;
+            }
+          }
+          lHtml += `</tr>`;
+        }
+        lHtml += `</table><div class="template-controls"><button class="lab-template-add">Add</button><button class="danger lab-template-delete">Delete</button></div></div>`;
+      }
+      document.getElementById('tab-labtt').innerHTML = lHtml;
+
+      let iHtml = '';
+      for (const fv of stateData.faculty_ind_tt) {
+        iHtml += `<div class="tt-sheet"><h3 style="margin:0 0 8px;">${fv.faculty_name} (${fv.faculty_id}) &mdash; ${fv.total_hours} Periods/Week (SEM 4 + SEM 6)</h3>
+          <table class="hits">
+            <tr class="hdr-blue"><td>TIME</td><td>${t[0]}</td><td>${t[1]}</td><td class="brk-col" rowspan="7">BREAK</td><td>${t[2]}</td><td>${t[3]}</td><td class="brk-col" rowspan="7">LUNCH</td><td>${t[4]}</td><td>${t[5]}</td><td>${t[6]}</td></tr>
+            <tr class="hdr-blue"><td>DAY</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td></tr>`;
+        for (let d = 0; d < days.length; d++) {
+          iHtml += `<tr><td class="day-col">${days[d]}</td>`;
+          for (let p = 0; p < 7; p++) {
+            const cell = fv.grid[`${d}_${p}`];
+            if (cell) {
+              const bg = cell.color_hex || '#ffffff';
+              const fg = textColorForHex(cell.color_hex);
+              iHtml += `<td style="background:${bg}; color:${fg}; font-weight:700;">${cell.course_code}<span class="slot-sub">${cell.semester} ${cell.section_label}</span></td>`;
+            } else {
+              iHtml += `<td style="color:#cbd5e1;">-</td>`;
+            }
+          }
+          iHtml += `</tr>`;
+        }
+        iHtml += `</table></div>`;
+      }
+      document.getElementById('tab-indtt').innerHTML = iHtml;
+
+      let wHtml = `<div class="card"><h3 style="margin-top:0;">Section Period Summary &amp; Strict Weekly Cap (Max 1 LIB / 1 SEM / 1 MENTOR)</h3>
+        <table class="hits"><tr class="hdr-blue"><td>Semester</td><td>Section</td><td>Weekly Slots</td><td>Syllabus TCH</td><td>As Per TT</td><td>LIB (Max 1)</td><td>SEM (Max 1)</td><td>MENTOR (Max 1)</td></tr>`;
+      for (const s of stateData.section_summary) {
+        wHtml += `<tr><td><b>${s.semester}</b></td><td><b>${s.section_label}</b></td><td>${s.total_available_periods}</td><td>${s.syllabus_tch}</td><td>${s.as_per_tt_allocated}</td>
+          <td><span class="badge ${s.library_hours <= 1 ? 'ok' : 'err'}">${s.library_hours} / 1</span></td>
+          <td><span class="badge ${s.seminar_hours <= 1 ? 'ok' : 'err'}">${s.seminar_hours} / 1</span></td>
+          <td><span class="badge ${s.mentor_hours <= 1 ? 'ok' : 'err'}">${s.mentor_hours} / 1</span></td></tr>`;
+      }
+      wHtml += `</table><div class="template-controls"><button class="audit-add-row">Add Row</button><button class="audit-add-column">Add Column</button></div></div><div class="card"><h3 style="margin-top:0;">Combined College-Wide Faculty Workload (SEM 4 + SEM 6, Hard Cap &le; 4 Periods/Day)</h3>
+        <table class="hits"><tr class="hdr-blue"><td>Emp Code</td><td>Faculty Name</td><td>Dept</td>${days.map(d => `<td>${d}</td>`).join('')}<td>Max/Day</td><td>SEM 4</td><td>SEM 6</td><td>Other Sems</td><td>Total TCH</td></tr>`;
+      for (const f of stateData.faculty_workload) {
+        wHtml += `<tr><td><b>${f.faculty_id}</b></td><td style="text-align:left;">${f.faculty_name}</td><td>${f.home_department}</td>
+          ${days.map(d => `<td>${f.daily_periods[d]}</td>`).join('')}
+          <td><span class="badge ${f.max_daily_assigned <= f.max_daily_limit ? 'ok' : 'err'}">${f.max_daily_assigned} / ${f.max_daily_limit}</span></td>
+          <td>${f.sem4_hours}</td><td>${f.sem6_hours}</td><td>${f.other_sem_tch}</td><td><b>${f.total_weekly_tch}</b></td></tr>`;
+      }
+      wHtml += `</table><div class="template-controls"><button class="audit-add-row">Add Row</button><button class="audit-add-column">Add Column</button></div></div>`;
+      document.getElementById('tab-workload').innerHTML = wHtml;
+      ['tab-sem4', 'tab-sem6', 'tab-labtt', 'tab-indtt', 'tab-workload'].forEach(id => {
+        const root = document.getElementById(id);
+        attachSpreadsheetEditing(root);
+        installTemplateControls(root);
+      });
+      dynamicTabs.forEach(tab => {
+        const root = document.getElementById('tab-' + tab.id);
+        if (root) {
+          root.innerHTML = renderSemesterHtml(tab.source);
+          attachSpreadsheetEditing(root);
+          installTemplateControls(root);
+        }
+      });
+    }
+
+    function openEditModal(sectionKey, day, period) {
+      editingCtx = { sectionKey, day, period };
+      const meta = stateData.section_meta[sectionKey];
+      const existing = stateData.slots.find(x => x.section_key === sectionKey && x.day === day && x.period === period);
+
+      document.getElementById('editModalTitle').textContent = `Edit ${meta.semester} ${meta.section_label} — ${stateData.days[day]} Period ${period + 1}`;
+      document.getElementById('editModalSub').textContent = existing
+        ? `Currently: ${existing.course_code} ${existing.subject_name} (${existing.faculty_name || 'N/A'}) [${existing.room_name || 'Classroom'}]`
+        : 'Currently: Free Period';
+
+      document.getElementById('editAction').value = 'ASSIGN';
+      document.getElementById('forceUnlock').checked = false;
+      toggleEditMode();
+
+      const subjs = configData.subjects.filter(s => s.section_key === sectionKey);
+      let opts = subjs.map(s =>
+        `<option value="${s.id}" data-fac="${s.faculty_id || ''}" data-inst="false">${s.course_code} - ${s.name} (As Per TT: ${s.required_tch})</option>`
+      ).join('');
+      opts += `<option value="INST_MENTOR" data-inst="true" data-name="MENTOR">MENTOR (Max 1/week)</option>`;
+      opts += `<option value="INST_LIB" data-inst="true" data-name="LIB">LIB - Library (Max 1/week)</option>`;
+      opts += `<option value="INST_SEM" data-inst="true" data-name="SEM">SEM - Seminar (Max 1/week)</option>`;
+      document.getElementById('editSubject').innerHTML = opts;
+
+      document.getElementById('editFaculty').innerHTML = '<option value="">(None / Concerned Faculty)</option>' + configData.faculty
+        .map(f => `<option value="${f.id}">${f.id} - ${f.name}</option>`).join('');
+      document.getElementById('editRoom').innerHTML = '<option value="">(No Room)</option>' + configData.rooms
+        .map(r => `<option value="${r.id}">${r.name} [${r.room_type}]</option>`).join('');
+
+      document.getElementById('swapDay').innerHTML = stateData.days.map((d, i) => `<option value="${i}" ${i === day ? 'selected' : ''}>${d}</option>`).join('');
+      document.getElementById('swapPeriod').innerHTML = Array.from({length: 7}, (_, i) => `<option value="${i}" ${i === period ? 'selected' : ''}>Period ${i + 1}</option>`).join('');
+
+      if (existing && !existing.subject_id.startsWith('INST_')) {
+        document.getElementById('editSubject').value = existing.subject_id;
+      }
+      syncEditFacultyAndRoom();
+      if (existing && existing.room_id) document.getElementById('editRoom').value = existing.room_id;
+      document.getElementById('editModal').classList.add('show');
+    }
+
+    function openLabSlotEditor(labId, day, period) {
+      const sections = Object.keys(stateData.section_meta);
+      if (!sections.length) { showBanner('No timetable sections are available for lab allocation.', false); return; }
+      const sectionChoices = sections.map((key, index) => `${index + 1}. ${stateData.section_meta[key].semester} ${stateData.section_meta[key].section_label}`).join('\n');
+      const choice = prompt(`Choose a section number for ${stateData.days[day]}, Period ${period + 1}:\n${sectionChoices}`, '1');
+      if (choice === null) return;
+      const sectionKey = sections[parseInt(choice, 10) - 1];
+      if (!sectionKey) { showBanner('Choose a valid section number.', false); return; }
+      openEditModal(sectionKey, day, period);
+      const subjectSelect = document.getElementById('editSubject');
+      Array.from(subjectSelect.options).forEach(option => {
+        const subject = configData.subjects.find(item => item.id === option.value);
+        if (subject && !(subject.P > 0 || subject.requires_lab || subject.category === 'LAB')) option.remove();
+      });
+      if (subjectSelect.options.length) {
+        subjectSelect.selectedIndex = 0;
+        syncEditFacultyAndRoom();
+      }
+      document.getElementById('editRoom').value = labId;
+    }
+
+    function closeEditModal() { document.getElementById('editModal').classList.remove('show'); }
+    function toggleEditMode() {
+      const act = document.getElementById('editAction').value;
+      document.getElementById('assignFields').style.display = (act === 'ASSIGN') ? 'block' : 'none';
+      document.getElementById('swapFields').style.display = (act === 'SWAP') ? 'block' : 'none';
+    }
+    function syncEditFacultyAndRoom() {
+      const opt = document.getElementById('editSubject').selectedOptions[0];
+      if (!opt) return;
+      if (opt.dataset.inst === 'true') {
+        document.getElementById('editFaculty').value = '';
+        document.getElementById('editRoom').value = '';
+        return;
+      }
+      document.getElementById('editFaculty').value = opt.dataset.fac || '';
+      const meta = stateData.section_meta[editingCtx.sectionKey];
+      document.getElementById('editRoom').value = meta.room_id || '';
+    }
+
+    async function applySlotEdit() {
+      const act = document.getElementById('editAction').value;
+      const forceUnlock = document.getElementById('forceUnlock').checked;
+      let res;
+      if (act === 'CLEAR') {
+        res = await fetch('/api/clear-slot', {
+          method: 'POST', headers: {...draftRequestHeaders(), 'Content-Type': 'application/json'},
+          body: JSON.stringify({ day: editingCtx.day, period: editingCtx.period, section_key: editingCtx.sectionKey, force_unlock: forceUnlock })
+        });
+      } else if (act === 'SWAP') {
+        res = await fetch('/api/swap-slots', {
+          method: 'POST', headers: {...draftRequestHeaders(), 'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            section_key: editingCtx.sectionKey, day1: editingCtx.day, period1: editingCtx.period,
+            day2: parseInt(document.getElementById('swapDay').value), period2: parseInt(document.getElementById('swapPeriod').value),
+            force_unlock: forceUnlock
+          })
+        });
+      } else {
+        const subOpt = document.getElementById('editSubject').selectedOptions[0];
+        const isInst = subOpt && subOpt.dataset.inst === 'true';
+        res = await fetch('/api/manual-allocate', {
+          method: 'POST', headers: {...draftRequestHeaders(), 'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            day: editingCtx.day, period: editingCtx.period, section_key: editingCtx.sectionKey,
+            subject_id: document.getElementById('editSubject').value,
+            faculty_id: isInst ? null : (document.getElementById('editFaculty').value || null),
+            room_id: isInst ? null : (document.getElementById('editRoom').value || null),
+            is_institutional: isInst, institutional_name: isInst ? subOpt.dataset.name : null,
+            replace_existing: true, force_unlock: forceUnlock
+          })
+        });
+      }
+      const data = await res.json();
+      closeEditModal();
+      if (!res.ok) { showClashModal(data.detail); return; }
+      stateData = data;
+      showBanner('Manual update applied cleanly — DISC IND TT & Lab TT automatically re-synced.', true);
+      renderAll();
+    }
+
+    async function uploadWorkbook(inputId = 'wbInput', applyReview = false) {
+      const inp = document.getElementById(inputId);
+      if (!inp.files.length) { showBanner('Select a .xlsx college workbook first.', false); return; }
+      if (!inp.files[0].name.toLowerCase().endsWith('.xlsx')) { showBanner('Select an .xlsx file.', false); return; }
+      const fd = new FormData();
+      fd.append('file', inp.files[0]);
+      fd.append('apply_review', String(applyReview));
+      const res = await fetch('/api/upload/workbook', { method: 'POST', headers:draftRequestHeaders(), body: fd });
+      const data = await res.json();
+      if (!res.ok) { showBanner(data.detail || 'Upload failed.', false); return; }
+      await loadConfig();
+      stateData = data.state;
+      renderAll();
+      showBanner(`Uploaded <b>${escapeHtml(data.filename)}</b> (${data.stats.sections_imported} sections, ${data.stats.lab_sessions_locked} locked labs). Timetable remains blank until Auto Generate.`, true);
+    }
+
+    async function syncFacultyTimetables() {
+      const res = await fetch('/api/sync-faculty', {method:'POST', headers:draftRequestHeaders()});
+      const data = await res.json();
+      if (!res.ok) { showBanner(data.detail || 'Could not sync faculty timetables.', false); return; }
+      stateData = data;
+      renderAll();
+      switchTab('indtt', document.querySelectorAll('.tabs .tab')[3]);
+      showBanner('Master timetable allocations synced to DISC IND TT.', true);
+    }
+
+    async function demoCrossSemClash() {
+      const s6 = stateData.slots.find(x => x.semester === 'SEM 6' && x.faculty_id === 'CSF145');
+      if (!s6) return;
+      const s4Subj = configData.subjects.find(x => x.section_key === 'SEM 4::AIDS B' && x.faculty_id === 'CSF145');
+      const res = await fetch('/api/manual-allocate', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          day: s6.day, period: s6.period, section_key: 'SEM 4::AIDS B',
+          subject_id: s4Subj.id, faculty_id: 'CSF145', room_id: null, replace_existing: true
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) showClashModal(data.detail);
+    }
+
+    async function resetDefault() {
+      const res = await fetch('/api/reset-default', { method: 'POST', headers:draftRequestHeaders() });
+      const data = await res.json();
+      if (!res.ok) { showBanner(data.detail || 'Could not start a blank timetable.', false); return; }
+      localStorage.removeItem(spreadsheetEditsKey);
+      localStorage.removeItem(spreadsheetShapesKey);
+      localStorage.removeItem(dynamicTabsKey);
+      dynamicTabs = [];
+      document.querySelectorAll('.custom-timetable-tab, .custom-timetable-content').forEach(node => node.remove());
+      await loadConfig();
+      stateData = data;
+      renderAll();
+      showBanner(draftSessionId
+        ? 'Started a blank timetable in this draft tab.'
+        : 'Reset to bundled workbook and blank timetable. Master course and faculty data was retained.', true);
+    }
+
+    async function saveDraft() {
+      const uiState = {
+        spreadsheetEdits: loadSpreadsheetEdits(),
+        spreadsheetShapes: loadSpreadsheetShapes(),
+        dynamicTabs,
+      };
+      const res = await fetch('/api/save-draft', {
+        method: 'POST',
+        headers: {...draftRequestHeaders(), 'Content-Type':'application/json'},
+        body: JSON.stringify(uiState),
+      });
+      const data = await res.json();
+      if (!res.ok) { showBanner(data.detail || 'Could not save draft.', false); return; }
+      showBanner(`Draft saved in SQLite (${data.slots} timetable slots).`, true);
+    }
+
+    async function loadDraft() {
+      const opened = window.open('/?draft=1', '_blank');
+      if (!opened) showBanner('The saved draft tab was blocked by the browser. Allow pop-ups and retry.', false);
+    }
+
+    (async () => {
+      await loadConfig();
+      const isDraftView = new URLSearchParams(window.location.search).get('draft') === '1';
+      if (!isDraftView) restoreDynamicTabs();
+      if (isDraftView) {
+        const res = await fetch('/api/drafts');
+        const result = await res.json();
+        if (!res.ok || !result.draft) {
+          showBanner(result.detail || 'No saved draft found.', false);
+          return;
+        }
+        stateData = result.state;
+        configData = result.config;
+        draftSessionId = result.draft_id;
+        spreadsheetEditsKey = `hitsSpreadsheetEdits:${draftSessionId}`;
+        spreadsheetShapesKey = `hitsSpreadsheetShapes:${draftSessionId}`;
+        dynamicTabsKey = `hitsDynamicTabs:${draftSessionId}`;
+        const uiState = stateData.ui_state || {};
+        if (uiState.spreadsheetEdits) {
+          localStorage.setItem(spreadsheetEditsKey, JSON.stringify(uiState.spreadsheetEdits));
+        }
+        if (uiState.spreadsheetShapes) {
+          localStorage.setItem(spreadsheetShapesKey, JSON.stringify(uiState.spreadsheetShapes));
+        }
+        if (Array.isArray(uiState.dynamicTabs) && uiState.dynamicTabs.length) {
+          localStorage.setItem(dynamicTabsKey, JSON.stringify(uiState.dynamicTabs));
+          dynamicTabs = [];
+          uiState.dynamicTabs.forEach(tab => createTimetableTab(tab.title, tab.source));
+        }
+        renderAll();
+        showBanner(`Saved draft "${escapeHtml(result.draft.workbook_name)}" opened in a new tab.`, true);
+      }
+    })();
+  </script>
+</body>
+</html>
